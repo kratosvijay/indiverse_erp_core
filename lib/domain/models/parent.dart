@@ -62,26 +62,46 @@ class StudentLink {
 /// and institution types (school, college, university).
 class Parent {
   final String id;
-  final String name;
-  final String phone;
+  final String name;                      // Primary guardian name (relation determines who)
+  final String phone;                     // Primary contact phone
   final String email;
-  final String relation; // Father | Mother | Guardian
+  final String relation;                  // Father | Mother | Guardian
   final List<StudentLink> linkedStudents; // Multi-branch student links
-  final String parentCode; // Unique parent code for OTP login
+  final String parentCode;                // Unique parent code for OTP login
   final DateTime createdAt;
   final bool isActive;
 
+  // Compatibility fields for legacy school ERP
+  final String fatherName;
+  final String motherName;
+  final String primaryPhone;
+  final List<String> studentIds;
+  final String schoolId;
+
   Parent({
     required this.id,
-    required this.name,
-    required this.phone,
+    String? name,
+    String? phone,
     this.email = '',
     this.relation = 'Guardian',
     this.linkedStudents = const [],
     required this.parentCode,
-    required this.createdAt,
+    DateTime? createdAt,
     this.isActive = true,
-  });
+    String? fatherName,
+    String? motherName,
+    String? primaryPhone,
+    List<String>? studentIds,
+    String? schoolId,
+  }) : 
+    this.createdAt = createdAt ?? DateTime.now(),
+    this.fatherName = fatherName ?? (relation.toLowerCase() == 'father' ? (name ?? '') : ''),
+    this.motherName = motherName ?? (relation.toLowerCase() == 'mother' ? (name ?? '') : ''),
+    this.primaryPhone = primaryPhone ?? phone ?? '',
+    this.name = name ?? fatherName ?? motherName ?? '',
+    this.phone = phone ?? primaryPhone ?? '',
+    this.studentIds = studentIds ?? linkedStudents.map((s) => s.studentId).toList(),
+    this.schoolId = schoolId ?? (linkedStudents.isNotEmpty ? linkedStudents.first.branchId : '');
 
   Map<String, dynamic> toMap() {
     return {
@@ -94,22 +114,42 @@ class Parent {
       'parentCode': parentCode,
       'createdAt': Timestamp.fromDate(createdAt),
       'isActive': isActive,
+      'fatherName': fatherName,
+      'motherName': motherName,
+      'primaryPhone': primaryPhone,
+      'studentIds': studentIds,
+      'schoolId': schoolId,
     };
   }
 
   factory Parent.fromMap(Map<String, dynamic> map, String docId) {
+    final linked = (map['linkedStudents'] as List<dynamic>?)
+        ?.map((e) => StudentLink.fromMap(e as Map<String, dynamic>))
+        .toList();
+    final legacyIds = List<String>.from(map['studentIds'] ?? []);
+    final schoolId = map['schoolId'] ?? '';
+    final studentLinks = linked ?? legacyIds.map((id) => StudentLink(
+      studentId: id,
+      studentName: 'Student',
+      organizationId: schoolId,
+      branchId: schoolId,
+    )).toList();
+
     return Parent(
       id: docId,
-      name: map['name'] ?? '',
-      phone: map['phone'] ?? '',
+      name: map['name'],
+      phone: map['phone'],
       email: map['email'] ?? '',
       relation: map['relation'] ?? 'Guardian',
-      linkedStudents: (map['linkedStudents'] as List<dynamic>?)
-          ?.map((e) => StudentLink.fromMap(e as Map<String, dynamic>))
-          .toList() ?? [],
+      linkedStudents: studentLinks,
       parentCode: map['parentCode'] ?? map['uniqueId'] ?? '',
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       isActive: map['isActive'] ?? true,
+      fatherName: map['fatherName'],
+      motherName: map['motherName'],
+      primaryPhone: map['primaryPhone'],
+      studentIds: legacyIds,
+      schoolId: schoolId,
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:indiverse_core/school_core.dart';
+import 'package:indiverse_core/indiverse_core.dart';
 
 void main() {
   test('School model serialization and deserialization test', () {

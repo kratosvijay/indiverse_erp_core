@@ -7,7 +7,7 @@ enum UserRole {
   organizationOwner, // Owner of an educational group
 
   // ── Branch Level ─────────────────────────────────────────
-  branchAdmin,      // Admin for a specific branch
+  admin,            // Admin for a specific branch (matches database 'admin')
   principal,        // Principal of the institution
   vicePrincipal,    // Vice principal
   hod,              // Head of Department (college/university)
@@ -30,7 +30,7 @@ enum UserRole {
     switch (this) {
       case UserRole.superAdmin: return 'super_admin';
       case UserRole.organizationOwner: return 'organization_owner';
-      case UserRole.branchAdmin: return 'branch_admin';
+      case UserRole.admin: return 'admin';
       case UserRole.principal: return 'principal';
       case UserRole.vicePrincipal: return 'vice_principal';
       case UserRole.hod: return 'hod';
@@ -53,7 +53,7 @@ enum UserRole {
     switch (this) {
       case UserRole.superAdmin: return 'Super Admin';
       case UserRole.organizationOwner: return 'Organization Owner';
-      case UserRole.branchAdmin: return 'Branch Admin';
+      case UserRole.admin: return 'Branch Admin';
       case UserRole.principal: return 'Principal';
       case UserRole.vicePrincipal: return 'Vice Principal';
       case UserRole.hod: return 'HOD';
@@ -73,6 +73,7 @@ enum UserRole {
   }
 
   static UserRole fromValue(String val) {
+    if (val == 'branch_admin') return UserRole.admin;
     return UserRole.values.firstWhere(
       (e) => e.value == val,
       orElse: () => UserRole.parent,
@@ -108,8 +109,9 @@ class UserModel {
 
   UserModel({
     required this.id,
-    required this.organizationId,
-    this.branchId = '',
+    String? organizationId,
+    String? branchId,
+    String? schoolId, // legacy compatibility
     required this.email,
     required this.name,
     required this.role,
@@ -118,7 +120,12 @@ class UserModel {
     this.isTerminated = false,
     this.uniqueId = '',
     this.profileImageUrl = '',
-  });
+  }) :
+    this.organizationId = organizationId ?? schoolId ?? '',
+    this.branchId = branchId ?? schoolId ?? '';
+
+  // Compatibility getter for legacy schoolId
+  String get schoolId => branchId;
 
   Map<String, dynamic> toMap() {
     return {

@@ -119,11 +119,14 @@ class FirebaseAuthService extends GetxService {
     required String email,
     required String password,
     required String name,
-    required String organizationId,
-    required String branchId,
+    String? organizationId,
+    String? branchId,
+    String? schoolId, // legacy compatibility
     required UserRole role,
     required String phone,
   }) async {
+    final orgId = organizationId ?? schoolId ?? '';
+    final brId = branchId ?? schoolId ?? '';
     try {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: email,
@@ -132,8 +135,8 @@ class FirebaseAuthService extends GetxService {
       if (credential.user != null) {
         final newUser = UserModel(
           id: credential.user!.uid,
-          organizationId: organizationId,
-          branchId: branchId,
+          organizationId: orgId,
+          branchId: brId,
           email: email,
           name: name,
           role: role,

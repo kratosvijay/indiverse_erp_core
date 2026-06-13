@@ -7,6 +7,7 @@ export 'domain/models/organization.dart';
 export 'domain/models/branch.dart';
 export 'domain/models/feature_flags.dart';
 export 'domain/models/subscription_plan.dart';
+export 'domain/models/subscription_model.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // USER & AUTHENTICATION MODELS

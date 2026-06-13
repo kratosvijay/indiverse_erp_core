@@ -40,16 +40,19 @@ class Student {
 
   Student({
     required this.id,
-    required this.organizationId,
-    required this.branchId,
+    String? organizationId,
+    String? branchId,
+    String? schoolId, // legacy compatibility
     required this.admissionNumber,
     this.registerNumber = '',
     required this.name,
     required this.gender,
     required this.dob,
     required this.bloodGroup,
-    required this.departmentId,
-    required this.batchId,
+    String? departmentId,
+    String? batchId,
+    String? classId, // legacy compatibility
+    String? sectionId, // legacy compatibility
     this.semesterId = '',
     this.academicYear = '',
     this.gpa = 0.0,
@@ -63,8 +66,18 @@ class Student {
     this.documents = const [],
     this.timeline = const [],
     this.isActive = true,
-    required this.createdAt,
-  });
+    DateTime? createdAt,
+  }) : 
+    this.organizationId = organizationId ?? schoolId ?? '',
+    this.branchId = branchId ?? schoolId ?? '',
+    this.departmentId = departmentId ?? classId ?? '',
+    this.batchId = batchId ?? sectionId ?? '',
+    this.createdAt = createdAt ?? DateTime.now();
+
+  // Compatibility getters for legacy codebase
+  String get schoolId => branchId;
+  String get classId => departmentId;
+  String get sectionId => batchId;
 
   Map<String, dynamic> toMap() {
     return {
