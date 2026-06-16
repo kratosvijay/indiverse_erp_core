@@ -16,6 +16,7 @@ export 'domain/models/user.dart';
 export 'domain/models/student.dart';
 export 'domain/models/parent.dart';
 export 'domain/models/teacher.dart';
+export 'domain/role_permissions.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // ACADEMIC MODELS

@@ -264,6 +264,46 @@ class FirestoreService {
   }
 
   // ═══════════════════════════════════════════════════════════
+  // UNIQUE ID COUNTERS (GLOBAL)
+  // ═══════════════════════════════════════════════════════════
+
+  Future<String> generateNextUniqueId(String prefix) async {
+    final counterRef = _firestore.collection('counters').doc(prefix);
+    return await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(counterRef);
+      int nextVal = 1;
+      if (snapshot.exists && snapshot.data() != null) {
+        final data = snapshot.data()!;
+        final currentVal = data['currentValue'] as int? ?? 0;
+        nextVal = currentVal + 1;
+      }
+      transaction.set(counterRef, {'currentValue': nextVal});
+      
+      if (nextVal < 100000) {
+        return '$prefix${nextVal.toString().padLeft(5, '0')}';
+      } else {
+        return '$prefix$nextVal';
+      }
+    });
+  }
+
+  Future<String> peekNextUniqueId(String prefix) async {
+    final counterRef = _firestore.collection('counters').doc(prefix);
+    final doc = await counterRef.get();
+    int nextVal = 1;
+    if (doc.exists && doc.data() != null) {
+      final data = doc.data()!;
+      final currentVal = data['currentValue'] as int? ?? 0;
+      nextVal = currentVal + 1;
+    }
+    if (nextVal < 100000) {
+      return '$prefix${nextVal.toString().padLeft(5, '0')}';
+    } else {
+      return '$prefix$nextVal';
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
   // LEGACY COMPATIBILITY (schoolId-based queries)
   // Used during migration period only — prefer branch-scoped methods.
   // ═══════════════════════════════════════════════════════════

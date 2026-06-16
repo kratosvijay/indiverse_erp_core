@@ -62,44 +62,16 @@ abstract class FeatureFlags {
   // SAAS PLAN BUNDLES — Default module sets per plan
   // ═══════════════════════════════════════════════════════
 
-  /// Starter plan modules (1 branch, 500 students)
-  static const List<String> starterModules = [
-    attendance, fees, notifications, homework, parentPortal, announcements,
-  ];
-
-  /// Growth plan modules (2 branches, 2000 students)
-  static const List<String> growthModules = [
-    attendance, fees, notifications, homework, parentPortal, announcements,
-    transport, library, certificates, leaveManagement, analytics, timetable,
-    socialFeed, examinations, marks,
-  ];
-
-  /// Professional plan modules (5 branches, 10,000 students)
-  static const List<String> professionalModules = [
-    attendance, fees, notifications, homework, parentPortal, announcements,
-    transport, library, certificates, leaveManagement, analytics, timetable,
-    socialFeed, examinations, marks, gateSecurity, messaging,
-    assignments, gpa, cgpa, credits, placements, internships,
-    hostel, reports, userManagement,
-  ];
-
-  /// Enterprise plan modules (unlimited)
-  static const List<String> enterpriseModules = [
-    attendance, fees, notifications, homework, parentPortal, announcements,
-    transport, library, certificates, leaveManagement, analytics, timetable,
-    socialFeed, examinations, marks, gateSecurity, messaging,
-    assignments, gpa, cgpa, credits, placements, internships,
-    hostel, reports, userManagement, classTeacher, dailyDiary, pta,
-    research, multiCampus, accreditation, phdTracking, centralExam, researchTracking,
+  static const List<String> allModules = [
+    attendance, fees, notifications, messaging, certificates, library,
+    transport, hostel, announcements, reports, analytics, leaveManagement,
+    socialFeed, timetable, gateSecurity, parentPortal, userManagement,
+    examinations, marks, homework, classTeacher, dailyDiary, pta,
+    assignments, gpa, cgpa, credits, placements, internships, research,
+    multiCampus, accreditation, phdTracking, centralExam, researchTracking,
   ];
 
   static List<String> modulesForPlan(String plan) {
-    switch (plan) {
-      case 'starter': return starterModules;
-      case 'growth': return growthModules;
-      case 'professional': return professionalModules;
-      case 'enterprise': return enterpriseModules;
-      default: return starterModules;
-    }
+    return allModules;
   }
 }

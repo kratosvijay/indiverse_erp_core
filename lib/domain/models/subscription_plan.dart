@@ -1,19 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'feature_flags.dart';
+
 /// Available subscription plans for Indiverse ERP SaaS platform.
 enum SubscriptionPlanType {
   trial,
-  starter,
+  essential,
   growth,
-  professional,
+  business,
   enterprise;
 
   String get value {
     switch (this) {
       case SubscriptionPlanType.trial: return 'trial';
-      case SubscriptionPlanType.starter: return 'starter';
+      case SubscriptionPlanType.essential: return 'essential';
       case SubscriptionPlanType.growth: return 'growth';
-      case SubscriptionPlanType.professional: return 'professional';
+      case SubscriptionPlanType.business: return 'business';
       case SubscriptionPlanType.enterprise: return 'enterprise';
     }
   }
@@ -21,9 +23,9 @@ enum SubscriptionPlanType {
   String get displayName {
     switch (this) {
       case SubscriptionPlanType.trial: return 'Free Trial';
-      case SubscriptionPlanType.starter: return 'Starter';
+      case SubscriptionPlanType.essential: return 'Essential';
       case SubscriptionPlanType.growth: return 'Growth';
-      case SubscriptionPlanType.professional: return 'Professional';
+      case SubscriptionPlanType.business: return 'Business';
       case SubscriptionPlanType.enterprise: return 'Enterprise';
     }
   }
@@ -64,48 +66,38 @@ class SubscriptionPlan {
     maxStudents: 100,
     monthlyPrice: 0,
     annualPrice: 0,
-    enabledModules: ['attendance', 'fees', 'homework', 'parent_portal', 'notifications'],
-    targetDescription: 'Free 30-day trial for all institution types',
+    enabledModules: FeatureFlags.allModules,
+    targetDescription: 'Free 30-day trial with all features included',
   );
 
-  static const SubscriptionPlan starterPlan = SubscriptionPlan(
-    type: SubscriptionPlanType.starter,
+  static const SubscriptionPlan essentialPlan = SubscriptionPlan(
+    type: SubscriptionPlanType.essential,
     maxBranches: 1,
     maxStudents: 500,
     monthlyPrice: 1999,
     annualPrice: 19999,
-    enabledModules: ['attendance', 'fees', 'homework', 'parent_portal', 'notifications', 'announcements'],
-    targetDescription: 'Small Schools, Tuition Centers, Play Schools',
+    enabledModules: FeatureFlags.allModules,
+    targetDescription: 'Small Schools, Tuition Centers, Small Institutions',
   );
 
   static const SubscriptionPlan growthPlan = SubscriptionPlan(
     type: SubscriptionPlanType.growth,
-    maxBranches: 2,
+    maxBranches: 3,
     maxStudents: 2000,
     monthlyPrice: 4999,
     annualPrice: 49999,
-    enabledModules: [
-      'attendance', 'fees', 'homework', 'parent_portal', 'notifications', 'announcements',
-      'transport', 'library', 'certificates', 'leave_management', 'analytics', 'timetable',
-      'social_feed', 'examinations', 'marks',
-    ],
-    targetDescription: 'CBSE Schools, Matric Schools, Small Colleges',
+    enabledModules: FeatureFlags.allModules,
+    targetDescription: 'Growing Schools, Small Colleges, Multi-Campus Institutions',
   );
 
-  static const SubscriptionPlan professionalPlan = SubscriptionPlan(
-    type: SubscriptionPlanType.professional,
-    maxBranches: 5,
+  static const SubscriptionPlan businessPlan = SubscriptionPlan(
+    type: SubscriptionPlanType.business,
+    maxBranches: 10,
     maxStudents: 10000,
     monthlyPrice: 9999,
     annualPrice: 99999,
-    enabledModules: [
-      'attendance', 'fees', 'homework', 'parent_portal', 'notifications', 'announcements',
-      'transport', 'library', 'certificates', 'leave_management', 'analytics', 'timetable',
-      'social_feed', 'examinations', 'marks', 'gate_security', 'messaging',
-      'assignments', 'gpa', 'cgpa', 'credits', 'placements', 'internships',
-      'hostel', 'reports', 'user_management',
-    ],
-    targetDescription: 'Engineering Colleges, Arts & Science Colleges, Polytechnics',
+    enabledModules: FeatureFlags.allModules,
+    targetDescription: 'Engineering Colleges, School Groups, Polytechnic Colleges',
   );
 
   static const SubscriptionPlan enterprisePlan = SubscriptionPlan(
@@ -114,23 +106,16 @@ class SubscriptionPlan {
     maxStudents: -1,  // unlimited
     monthlyPrice: 0,  // Custom quotation
     annualPrice: 0,   // Custom quotation
-    enabledModules: [
-      'attendance', 'fees', 'homework', 'parent_portal', 'notifications', 'announcements',
-      'transport', 'library', 'certificates', 'leave_management', 'analytics', 'timetable',
-      'social_feed', 'examinations', 'marks', 'gate_security', 'messaging',
-      'assignments', 'gpa', 'cgpa', 'credits', 'placements', 'internships',
-      'hostel', 'reports', 'user_management', 'class_teacher', 'daily_diary', 'pta',
-      'research', 'multi_campus', 'accreditation', 'phd_tracking', 'central_exam', 'research_tracking',
-    ],
-    targetDescription: 'Educational Groups, Universities, Multi-Campus Institutions',
+    enabledModules: FeatureFlags.allModules,
+    targetDescription: 'Universities, Educational Groups, Franchise Networks, Multi-State Institutions',
   );
 
   static SubscriptionPlan forType(SubscriptionPlanType type) {
     switch (type) {
       case SubscriptionPlanType.trial: return trialPlan;
-      case SubscriptionPlanType.starter: return starterPlan;
+      case SubscriptionPlanType.essential: return essentialPlan;
       case SubscriptionPlanType.growth: return growthPlan;
-      case SubscriptionPlanType.professional: return professionalPlan;
+      case SubscriptionPlanType.business: return businessPlan;
       case SubscriptionPlanType.enterprise: return enterprisePlan;
     }
   }
